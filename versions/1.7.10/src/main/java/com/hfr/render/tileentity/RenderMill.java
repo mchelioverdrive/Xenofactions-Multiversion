@@ -18,9 +18,9 @@ public class RenderMill extends TileEntitySpecialRenderer {
             GL11.glEnable(GL11.GL_BLEND);GL11.glBlendFunc(GL11.GL_SRC_ALPHA,GL11.GL_ONE_MINUS_SRC_ALPHA);
             GL11.glAlphaFunc(GL11.GL_GREATER,.001F);
             GL11.glRotatef(-90+ModelBounds.rotation(tile.getBlockMetadata()-BlockDummyable.offset),0,1,0);
-            com.hfr.client.render.RenderMetrics.bind(ResourceManager.tmt_mill);
+            com.hfr.client.render.RenderMetrics.bind(ResourceManager.mill_tex);
             ResourceManager.mill.renderPart("Body");
-            GL11.glTranslatef(0,GpuTmtModels.ROTOR_Y,GpuTmtModels.ROTOR_Z);
+            GL11.glTranslatef(0,ResourceManager.MILL_ROTOR_Y,ResourceManager.MILL_ROTOR_Z);
             GL11.glRotatef((mill.previousRotation+(mill.rotation-mill.previousRotation)*partial)*57.29578F,0,0,1);
             ResourceManager.mill.renderPart("Rotor");
         }

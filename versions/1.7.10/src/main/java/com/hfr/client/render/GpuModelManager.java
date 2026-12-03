@@ -24,9 +24,6 @@ public final class GpuModelManager implements IResourceManagerReloadListener {
         final ResourceLocation resource=new ResourceLocation("hfr",path);
         return create(() -> readObj(resource,smooth),true);
     }
-    public static GpuModel create(Source source) {
-        return create(source,false);
-    }
     private static GpuModel create(Source source,boolean shaderFallback) {
         GpuModel model=new GpuModel(shaderFallback); MODELS.put(model,source);
         load(model,source); return model;
@@ -95,7 +92,7 @@ public final class GpuModelManager implements IResourceManagerReloadListener {
         float nx=y*w-z*v,ny=z*u-x*w,nz=x*v-y*u;double length=Math.sqrt(nx*nx+ny*ny+nz*nz);
         return length==0?new float[]{0,1,0}:new float[]{(float)(nx/length),(float)(ny/length),(float)(nz/length)};
     }
-    public static final class Builder {
+    private static final class Builder {
         private float[] data=new float[1024];private int size;
         public void vertex(float[] v){if(size+10>data.length)data=Arrays.copyOf(data,data.length*2);System.arraycopy(v,0,data,size,10);size+=10;}
         public void triangle(float[] a,float[] b,float[] c){vertex(a);vertex(b);vertex(c);}

@@ -17,7 +17,10 @@
     "assets/{mod_id}/",
     "data/{mod_id}/"
   ],
-  "required_assets": [],
+  "required_assets": [
+    "LICENSE",
+    "NOTICE"
+  ],
   "metadata_profiles": {
     "legacy": {
       "path": "mcmod.info",
@@ -94,6 +97,13 @@
         ]
       },
       "required_assets": [
+        "LICENSE-fml.txt",
+        "CREDITS-fml.txt",
+        "MinecraftForge-License.txt",
+        "MinecraftForge-Credits.txt",
+        "assets/hfr/models/grainmill.obj",
+        "assets/hfr/models/props/hesco.obj",
+        "assets/hfr/models/props/warp_tent.obj",
         "assets/hfr/lang/en_US.lang",
         "assets/hfr/sounds.json",
         "assets/hfr/textures/logo.png"

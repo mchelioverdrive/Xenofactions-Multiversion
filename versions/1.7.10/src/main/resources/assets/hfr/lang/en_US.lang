@@ -101,6 +101,8 @@ container.machineSawmill=Sawmill
 container.machineEFurnace=Electric Furnace
 
 tile.officer_chest.name=Officer Chest
+xf.officer_chest.no_faction=You are not in any faction!
+xf.officer_chest.rank_required=You lack permission to open this chest!
 
 
 tile.clowder_flag.name=City Center

@@ -1,56 +1,40 @@
 package com.hfr.packet.effect;
 
 import com.hfr.main.MainRegistry;
-
 import cpw.mods.fml.common.network.simpleimpl.IMessage;
 import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
 import cpw.mods.fml.common.network.simpleimpl.MessageContext;
 import io.netty.buffer.ByteBuf;
+import net.minecraft.util.ChunkCoordinates;
 
-public class ExplosionSoundPacket implements IMessage {
+public final class ExplosionSoundPacket implements IMessage {
+    private ChunkCoordinates origin;
+    private float strength;
 
-	int x;
-	int y;
-	int z;
-	float pow;
+    public ExplosionSoundPacket() {}
 
-	public ExplosionSoundPacket()
-	{
-		
-	}
+    public ExplosionSoundPacket(int x, int y, int z, float strength) {
+        origin = new ChunkCoordinates(x, y, z);
+        this.strength = strength;
+    }
 
-	public ExplosionSoundPacket(int x, int y, int z, float pow)
-	{
-		this.x = x;
-		this.y = y;
-		this.z = z;
-		this.pow = pow;
-	}
+    @Override
+    public void fromBytes(ByteBuf input) {
+        origin = new ChunkCoordinates(input.readInt(), input.readInt(), input.readInt());
+        strength = input.readFloat();
+    }
 
-	@Override
-	public void fromBytes(ByteBuf buf) {
-		x = buf.readInt();
-		y = buf.readInt();
-		z = buf.readInt();
-		pow = buf.readFloat();
-	}
+    @Override
+    public void toBytes(ByteBuf output) {
+        output.writeInt(origin.posX).writeInt(origin.posY).writeInt(origin.posZ).writeFloat(strength);
+    }
 
-	@Override
-	public void toBytes(ByteBuf buf) {
-		buf.writeInt(x);
-		buf.writeInt(y);
-		buf.writeInt(z);
-		buf.writeFloat(pow);
-	}
-
-	public static class Handler implements IMessageHandler<ExplosionSoundPacket, IMessage> {
-		
-		@Override
-		public IMessage onMessage(ExplosionSoundPacket m, MessageContext ctx) {
-			
-			MainRegistry.proxy.spawnEFX(m.x, m.y, m.z, m.pow);
-			
-			return null;
-		}
-	}
+    public static final class Handler implements IMessageHandler<ExplosionSoundPacket, IMessage> {
+        @Override
+        public IMessage onMessage(ExplosionSoundPacket message, MessageContext context) {
+            ChunkCoordinates source = message.origin;
+            MainRegistry.proxy.spawnEFX(source.posX, source.posY, source.posZ, message.strength);
+            return null;
+        }
+    }
 }

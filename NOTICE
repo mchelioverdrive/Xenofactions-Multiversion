@@ -1,0 +1,13 @@
+Xenofactions began as a fork of HbmMods' xRadar/HFR for Minecraft 1.7.10.
+Xenofactions contributors include Ragex, Zealot / Black Trollface, and Fedward.
+
+The LICENSE file preserves GlowingFederal's Xenofactions MIT notice. Redistribution
+terms for inherited xRadar/HFR material remain unresolved. Forge and FML have
+their own notices. Historical releases and Git snapshots retain their provenance.
+
+The retired model exports carried a 2019 Minecraft-SMP.de copyright notice for
+the Minecraft-SMP Modelling Toolbox.
+
+xRadar history: https://github.com/HbmMods/xRadar
+Standalone Xenofactions history: https://github.com/RagexPrince683/xenofactions
+Maintained source: https://github.com/mchelioverdrive/Xenofactions-Multiversion

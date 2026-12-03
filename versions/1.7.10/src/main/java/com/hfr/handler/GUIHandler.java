@@ -94,7 +94,7 @@ public class GUIHandler implements IGuiHandler {
 
 			case ModBlocks.guiID_chest:
 			{
-				if(entity instanceof TileEntityOfficerChest)
+				if(entity instanceof TileEntityOfficerChest && ((TileEntityOfficerChest) entity).isUseableByPlayer(player))
 				{
 					return new ContainerChest(player.inventory, (TileEntityOfficerChest) entity);
 				}

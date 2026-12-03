@@ -2,6 +2,7 @@
 
 import com.hfr.render.RenderWallImage;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.network.NetHandlerPlayClient;
 import net.minecraft.client.particle.EntityBreakingFX;
 import net.minecraft.client.particle.EntityCloudFX;
 import net.minecraft.client.particle.EntityFX;
@@ -25,7 +26,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraftforge.client.MinecraftForgeClient;
-import net.minecraftforge.client.model.AdvancedModelLoader;
 
 import java.awt.Desktop;
 import java.io.IOException;
@@ -191,14 +191,13 @@ public class ClientProxy extends ServerProxy
 	@Override
 	public void registerRenderInfo()
 	{
-		com.hfr.client.render.GpuModelManager.register();
+		ResourceManager.register();
         RenderingRegistry.registerEntityRenderingHandler(com.hfr.entity.EntityFactionBuilder.class, new com.hfr.render.living.RenderFactionBuilder());
         RenderingRegistry.registerEntityRenderingHandler(com.hfr.entity.EntityFarmer.class, new com.hfr.render.living.RenderFarmer());
         RenderingRegistry.registerEntityRenderingHandler(com.hfr.entity.EntityFactionMiner.class, new com.hfr.render.living.RenderFactionMiner());
         ((net.minecraft.client.resources.IReloadableResourceManager)Minecraft.getMinecraft().getResourceManager()).registerReloadListener(manager -> {
-            ResourceManager.reloadBlockModels();
+            if (Minecraft.getMinecraft().renderGlobal != null) Minecraft.getMinecraft().renderGlobal.loadRenderers();
             com.hfr.client.flag.FactionFlagTextureManager.reload();
-            com.hfr.tmt.ModelRendererTurbo.reloadGeometry();
             com.hfr.client.wallart.WallArtTextureCache.clear();
         });
         com.hfr.client.earth.XFEarthHeightClient.register();
@@ -210,11 +209,10 @@ public class ClientProxy extends ServerProxy
 		
 		RenderingRegistry.addNewArmourRendererPrefix("5");
 
-		RenderingRegistry.registerBlockHandler(new RenderPalisade());
-		RenderingRegistry.registerBlockHandler(new RenderWall());
-		RenderingRegistry.registerBlockHandler(new RenderBerliner());
-
-		RenderingRegistry.registerBlockHandler(new RenderSandbags());
+		RenderingRegistry.registerBlockHandler(new RenderFortifications(ResourceManager.id_palisade, RenderFortifications.Shape.PALISADE));
+		RenderingRegistry.registerBlockHandler(new RenderFortifications(ResourceManager.id_wall, RenderFortifications.Shape.MASONRY));
+		RenderingRegistry.registerBlockHandler(new RenderFortifications(ResourceManager.id_berliner, RenderFortifications.Shape.BARRIER));
+		RenderingRegistry.registerBlockHandler(new RenderFortifications(ResourceManager.id_sandbags, RenderFortifications.Shape.SANDBAGS));
 
 		RenderingRegistry.registerBlockHandler(new RenderWallArtBlock());
 
@@ -366,7 +364,14 @@ public class ClientProxy extends ServerProxy
 		}
 	}
 
-	public void spawnEFX(double posX, double posY, double posZ, float pow) {
-		ExplosionSound.handleClient(Minecraft.getMinecraft().thePlayer, (int)posX, (int)posY, (int)posZ, pow);
-}
+	@Override
+	public void spawnEFX(double posX, double posY, double posZ, float strength) {
+		Minecraft client = Minecraft.getMinecraft();
+		World world = client.theWorld;
+		NetHandlerPlayClient connection = client.getNetHandler();
+		client.func_152344_a(() -> {
+			if (world == null || client.theWorld != world || client.getNetHandler() != connection) return;
+			ExplosionSound.handleClient(client.thePlayer, (int) posX, (int) posY, (int) posZ, strength);
+		});
+	}
 }

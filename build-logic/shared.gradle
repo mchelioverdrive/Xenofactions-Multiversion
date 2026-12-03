@@ -64,6 +64,12 @@ processResources {
 }
 
 jar {
+    from(repositoryRoot) {
+        include 'LICENSE', 'NOTICE'
+        if (minecraftVersion == '1.7.10') {
+            include 'LICENSE-fml.txt', 'CREDITS-fml.txt', 'MinecraftForge-License.txt', 'MinecraftForge-Credits.txt'
+        }
+    }
     manifest { attributes 'Implementation-Title': verification.display_name, 'Implementation-Version': project.fullVersion }
     preserveFileTimestamps = false
     reproducibleFileOrder = true

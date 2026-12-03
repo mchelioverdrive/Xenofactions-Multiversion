@@ -1,128 +1,99 @@
-package com.hfr.render.model; //Path where the model is located
+package com.hfr.render.model;
 
+import com.hfr.client.flag.FactionFlagTextureManager;
+import com.hfr.client.render.RenderState;
+import com.hfr.clowder.ClowderFlag;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.ModelBiped;
+import net.minecraft.client.model.ModelRenderer;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.EnumAction;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
 
-import com.hfr.clowder.ClowderFlag;
-import com.hfr.client.flag.FactionFlagTextureManager;
-import com.hfr.tmt.ModelCustomArmor;
-import com.hfr.tmt.ModelRendererTurbo;
+/** The frame follows the vanilla torso pose. The cloth uses the saved faction design. */
+public final class ModelSashimono extends ModelBiped {
+    private static final ClowderFlag[] FLAGS = ClowderFlag.values();
+    private final ModelRenderer frame;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.ModelRenderer;
-import net.minecraft.client.renderer.OpenGlHelper;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
+    public ModelSashimono() {
+        textureWidth = 64;
+        textureHeight = 64;
 
-public class ModelSashimono extends ModelCustomArmor //Same as Filename
-{
-	private static final ClowderFlag[] FLAGS=ClowderFlag.values();
-	int textureX = 64;
-	int textureY = 128;
+        frame = new ModelRenderer(this, 0, 0).addBox(-1, -27, 6, 2, 34, 2);
+        frame.setTextureOffset(10, 0).addBox(-8, -24, 6, 16, 2, 2);
+        frame.setTextureOffset(10, 10).addBox(-4, 3, 2, 8, 4, 5);
+        frame.setTextureOffset(14, 22).addBox(-2, -28, 5, 4, 2, 4);
+    }
 
-	public ModelSashimono() //Same as Filename
-	{
-		bodyModel = new ModelRendererTurbo[4];
-
-		initbodyModel_1();
-	}
-
-	private void initbodyModel_1()
-	{
-		bodyModel[0] = new ModelRendererTurbo(this, 1, 1, textureX, textureY); // Box 87
-		bodyModel[1] = new ModelRendererTurbo(this, 9, 1, textureX, textureY); // Box 88
-		bodyModel[2] = new ModelRendererTurbo(this, 9, 1, textureX, textureY); // Box 89
-		bodyModel[3] = new ModelRendererTurbo(this, 0, 8, 16, 12); // Box 90
-
-		bodyModel[0].addShapeBox(-0.5F, -31.5F, 4.5F, 1, 40, 1, 0F,0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F); // Box 87
-		bodyModel[0].setRotationPoint(0F, 0F, 0F);
-
-		bodyModel[1].addShapeBox(-0.5F, -31.5F, 5.5F, 1, 1, 12, 0F,0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F, 0F); // Box 88
-		bodyModel[1].setRotationPoint(0F, 0F, 0F);
-
-		bodyModel[2].addShapeBox(-0.5F, 0F, 1.5F, 1, 1, 4, 0F,3.3F, 0F, 0.3F, 3.3F, 0F, 0.3F, 0.3F, 0F, 0.3F, 0.3F, 0F, 0.3F, 3.3F, 0F, 0.3F, 3.3F, 0F, 0.3F, 0.3F, 0F, 0.3F, 0.3F, 0F, 0.3F); // Box 89
-		bodyModel[2].setRotationPoint(0F, 0F, 0F);
-
-		bodyModel[3].addBox(0F, -17.5F, -30.5F, 0, 12, 16);
-		bodyModel[3].setRotationPoint(0F, 0F, 0F);
-	}
-	
-	EntityPlayer ref;
-	
-	@Override
-	public void render(Entity entity, float f, float f1, float f2, float f3, float f4, float f5) {
-		
-		if(entity instanceof EntityPlayer) {
-			ref = (EntityPlayer)entity;
-		} else {
-			ref = null;
-		}
-		
-		try { super.render(entity, f, f1, f2, f3, f4, f5); }
-        finally { ref = null; }
-	}
-	
-	@Override
-	public void render(ModelRendererTurbo[] models, ModelRenderer bodyPart, float f5, float scale) {
-		
-		if(models.length == 0)
-			return;
-		
-		//initbodyModel_1();
-		
-		setBodyPart(models, bodyPart, scale);
-		//rotate everything and render all parts except the flag
-		for(int i = 0; i < models.length; i++)
-		{
-			models[i].rotateAngleX = bodyPart.rotateAngleX;
-			models[i].rotateAngleY = bodyPart.rotateAngleY;
-			models[i].rotateAngleZ = bodyPart.rotateAngleZ;
-			
-			if(i != 3)
-				models[i].render(f5);
-		}
-		
-		if(ref == null)
-			return;
-		
-		ItemStack banner = ref.inventory.armorInventory[0];
-		
-		if(banner == null || !banner.hasTagCompound() || !banner.stackTagCompound.hasKey("flag"))
-			return;
-
-		int ordinal = banner.stackTagCompound.getInteger("flag");
-		ClowderFlag flag = ordinal >= 0 && ordinal < FLAGS.length ? FLAGS[ordinal] : ClowderFlag.TRICOLOR;
-		int color = banner.stackTagCompound.getInteger("color");
-		String faction = banner.stackTagCompound.getString("flagFaction");
-		String hash = banner.stackTagCompound.getString("flagHash");
-		boolean custom = faction.length() > 0 && hash.length() > 0;
-        
-        if(flag == ClowderFlag.NONE || flag == null) {
-        	flag = ClowderFlag.TRICOLOR;
+    @Override
+    public void render(Entity entity, float swing, float stride, float age, float yaw, float pitch, float scale) {
+        isSneak = entity.isSneaking();
+        ItemStack held = ((EntityLivingBase) entity).getEquipmentInSlot(0);
+        heldItemRight = held != null ? 1 : 0;
+        aimedBow = false;
+        if (held != null && entity instanceof EntityPlayer && ((EntityPlayer) entity).getItemInUseCount() > 0) {
+            EnumAction action = held.getItemUseAction();
+            if (action == EnumAction.block) heldItemRight = 3;
+            aimedBow = action == EnumAction.bow;
         }
+        setRotationAngles(swing, stride, age, yaw, pitch, scale, entity);
 
-	    int r = ((color & 0xFF0000) >> 16) / 2;
-	    int g = ((color & 0xFF00) >> 8) / 2;
-	    int b = (color & 0xFF) / 2;
+        try (RenderState state = new RenderState()) {
+            bipedBody.showModel = true;
+            bipedBody.postRender(scale);
+            frame.render(scale);
+
+            if (entity instanceof EntityPlayer) {
+                ItemStack banner = ((EntityPlayer) entity).inventory.armorInventory[0];
+                if (banner != null && banner.hasTagCompound()) drawDesign(banner.getTagCompound(), scale);
+            }
+        }
+    }
+
+    private static void drawDesign(NBTTagCompound design, float scale) {
+        if (!design.hasKey("flag")) return;
+        int ordinal = design.getInteger("flag");
+        ClowderFlag pattern = ordinal > 0 && ordinal < FLAGS.length ? FLAGS[ordinal] : ClowderFlag.TRICOLOR;
 
         GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
         GL11.glEnable(GL11.GL_CULL_FACE);
-        OpenGlHelper.glBlendFunc(770, 771, 1, 0);
         GL11.glDisable(GL11.GL_ALPHA_TEST);
-        
-        Minecraft.getMinecraft().renderEngine.bindTexture(custom ? FactionFlagTextureManager.getFlagTexture(faction) : flag.getFlag());
-        if(custom) GL11.glColor4f(1F, 1F, 1F, 1F);
-        else GL11.glColor3b((byte)r, (byte)g, (byte)b);
-		float previous=models[3].rotateAngleX;
-        try { models[3].rotateAngleX=previous-(float)(Math.PI/2);models[3].render(f5); }
-        finally { models[3].rotateAngleX=previous; }
-		if(custom)
-			return;
 
-        Minecraft.getMinecraft().renderEngine.bindTexture(flag.getFlagOverlay());
-	    GL11.glColor3b((byte)127, (byte)127, (byte)127);
-		previous=models[3].rotateAngleX;
-        try { models[3].rotateAngleX=previous-(float)(Math.PI/2);models[3].render(f5); }
-        finally { models[3].rotateAngleX=previous; }
-	}
+        String faction = design.getString("flagFaction");
+        if (!faction.isEmpty() && !design.getString("flagHash").isEmpty()) {
+            drawCloth(FactionFlagTextureManager.getFlagTexture(faction), 0xFFFFFF, scale);
+        } else {
+            drawCloth(pattern.getFlag(), design.getInteger("color"), scale);
+            GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+            GL11.glPolygonOffset(-1F, -1F);
+            drawCloth(pattern.getFlagOverlay(), 0xFFFFFF, scale);
+        }
+    }
+
+    private static void drawCloth(ResourceLocation texture, int color, float scale) {
+        Minecraft.getMinecraft().renderEngine.bindTexture(texture);
+        float left = -7.5F * scale, right = 7.5F * scale;
+        float top = -22.5F * scale, bottom = -12.5F * scale, depth = 8.1F * scale;
+        Tessellator mesh = Tessellator.instance;
+        mesh.startDrawingQuads();
+        mesh.setColorOpaque_I(color);
+        mesh.setNormal(0, 0, 1);
+        mesh.addVertexWithUV(left, top, depth, 0, 0);
+        mesh.addVertexWithUV(right, top, depth, 1, 0);
+        mesh.addVertexWithUV(right, bottom, depth, 1, 1);
+        mesh.addVertexWithUV(left, bottom, depth, 0, 1);
+        mesh.setNormal(0, 0, -1);
+        mesh.addVertexWithUV(right, top, depth, 0, 0);
+        mesh.addVertexWithUV(left, top, depth, 1, 0);
+        mesh.addVertexWithUV(left, bottom, depth, 1, 1);
+        mesh.addVertexWithUV(right, bottom, depth, 0, 1);
+        mesh.draw();
+    }
 }

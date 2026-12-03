@@ -900,54 +900,46 @@ public class ClowderTerritory {
 		checkPersistence(world, cycle, ptr);
 	}
 	
-	public static void readFromNBT(NBTTagCompound nbt) {
-		
-		territories.clear();
-		int count = nbt.getInteger("territory_count");
-		int migrated = 0;
-		
-		for(int i = 0; i < count; i++) {
-			
-			CoordPair code;
-			String rawCode = nbt.getString("code_" + i);
-			if(rawCode != null && rawCode.indexOf(":") >= 0)
-				code = CoordPair.parse(rawCode);
-			else {
-				code = codeToCoords(nbt.getLong("code_" + i));
-				migrated++;
-			}
-			TerritoryMeta meta = TerritoryMeta.readFromNBT(nbt, "meta_" + i);
-			
-			if(meta != null && meta.owner.zone != Zone.WILDERNESS) { //todo here
-				meta.dimensionId = code.dimensionId;
-                // UUID city identities must survive restart (capital and relocation references depend on them).
-				if(meta.cityId == null || meta.cityId.isEmpty())
-					meta.cityId = cityId(meta.dimensionId, meta.flagX, meta.flagY, meta.flagZ);
-				territories.put(code, meta);
-			}
-		}
-		if(migrated > 0 && MainRegistry.logger != null)
-			MainRegistry.logger.info("Migrated " + migrated + " legacy faction territory entries to dimension 0 claim keys.");
-		com.hfr.dynmap.XFDynmapIntegration.markDirty();
-	}
-	
-	public static void writeToNBT(NBTTagCompound nbt) {
-		
-		nbt.setInteger("territory_count", territories.size());
-		int index = 0;
-		
-		for(CoordPair code : territories.keySet()) {
-			
-			TerritoryMeta meta = territories.get(code);
-			
-			//do not save wilderness
-			//todo check that this isnt some bs
-			if(meta.owner.zone != Zone.WILDERNESS) {
-				nbt.setString("code_" + index, code.toString());
-				meta.writeToNBT(nbt, "meta_" + index);
-			}
-			
-			index++;
-		}
-	}
+    public static void readFromNBT(NBTTagCompound root) {
+        Map<CoordPair, TerritoryMeta> restored = new HashMap<>();
+        int packedCoordinates = 0;
+        int records = root.getInteger("territory_count");
+        for (int index = 0; index < records; index++) {
+            TerritoryMeta record = TerritoryMeta.readFromNBT(root, "meta_" + index);
+            if (record == null || record.owner.zone == Zone.WILDERNESS) continue;
+
+            String coordinateTag = "code_" + index;
+            CoordPair location;
+            if (root.hasKey(coordinateTag, 8)) {
+                location = CoordPair.parse(root.getString(coordinateTag));
+            } else {
+                location = codeToCoords(root.getLong(coordinateTag));
+                packedCoordinates++;
+            }
+            record.dimensionId = location.dimensionId;
+            if (record.cityId == null || record.cityId.isEmpty()) {
+                record.cityId = cityId(location.dimensionId, record.flagX, record.flagY, record.flagZ);
+            }
+            restored.put(location, record);
+        }
+        territories.clear();
+        territories.putAll(restored);
+        if (packedCoordinates > 0 && MainRegistry.logger != null) {
+            MainRegistry.logger.info("Loaded {} legacy packed territory coordinates in the overworld", packedCoordinates);
+        }
+        com.hfr.dynmap.XFDynmapIntegration.markDirty();
+    }
+
+    public static void writeToNBT(NBTTagCompound root) {
+        int nextRecord = 0;
+        for (Map.Entry<CoordPair, TerritoryMeta> entry : territories.entrySet()) {
+            TerritoryMeta record = entry.getValue();
+            if (record.owner.zone == Zone.WILDERNESS) continue;
+
+            root.setString("code_" + nextRecord, entry.getKey().toString());
+            record.writeToNBT(root, "meta_" + nextRecord);
+            nextRecord++;
+        }
+        root.setInteger("territory_count", nextRecord);
+    }
 }

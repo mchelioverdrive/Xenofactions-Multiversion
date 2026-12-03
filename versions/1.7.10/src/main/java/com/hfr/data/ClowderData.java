@@ -1,165 +1,235 @@
 package com.hfr.data;
 
+import com.hfr.clowder.ClaimNodeSystem;
+import com.hfr.clowder.ClaimTerrainService;
 import com.hfr.clowder.Clowder;
+import com.hfr.clowder.ClowderEvents;
 import com.hfr.clowder.ClowderTerritory;
+import com.hfr.clowder.FactionCreationCooldownData;
+import com.hfr.clowder.PlayerProtectionData;
 import com.hfr.command.CommandClowderAdmin;
 import com.hfr.config.XFConfig;
-
+import com.hfr.dynmap.XFDynmapIntegration;
+import com.hfr.journeymap.ClaimOverlaySync;
+import com.hfr.leaderboard.FactionLeaderboards;
+import com.hfr.shop.FactionMarketRegistry.Registration;
+import com.hfr.shop.PlayerTraderService;
+import com.hfr.shop.XShopService;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
 import net.minecraft.world.World;
+import net.minecraft.world.storage.MapStorage;
 import net.minecraft.world.WorldSavedData;
 import net.minecraftforge.common.DimensionManager;
 
+import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
-import static com.hfr.clowder.Clowder.initializeDiplomacy;
+/** Binds the live faction systems to the save that owns their shared state. */
+public final class ClowderData extends WorldSavedData {
+    private static final String ID = "hfr_clowder";
+    private static final String TERMINALS = "FactionMarketTerminals";
+    private static final String CLAIMED_FLAGS = "ClaimedPlayers";
+    private static final Set<String> MANAGED_ROOT_TAGS = new HashSet<>(Arrays.asList(
+            "clowderCount", "factionIdentityDataVersion", "territory_count", ClaimNodeSystem.TAG,
+            "warEnabledRuntime", "warCooldownsDisabled", "warOnlineCheckDisabled", "warStateCheckDisabled",
+            "legacyWarEnabled", TERMINALS, CLAIMED_FLAGS));
+    private static final Pattern MANAGED_RECORD_TAG = Pattern.compile("(?:[0-9]+_.*|code_[0-9]+|meta_[0-9]+(?:_.*)?)");
 
-public class ClowderData extends WorldSavedData {
-    private final com.hfr.clowder.ClaimNodeSystem.Store claimNodes=new com.hfr.clowder.ClaimNodeSystem.Store();
-    public com.hfr.clowder.ClaimNodeSystem.Store claimNodes(){return claimNodes;}
-    public static boolean isActiveClaimNodeStore(com.hfr.clowder.ClaimNodeSystem.Store store){return data!=null&&data.claimNodes==store;}
+    private static ActiveSave active;
 
-	private final Set<UUID> claimedPlayers = new HashSet<UUID>();
-    private final java.util.Map<String, com.hfr.shop.FactionMarketRegistry.Registration> marketTerminals =
-        new java.util.HashMap<String, com.hfr.shop.FactionMarketRegistry.Registration>();
+    private ClaimNodeSystem.Store claimNodes = new ClaimNodeSystem.Store();
+    private final Map<String, Registration> terminals = new LinkedHashMap<>();
+    private final Set<UUID> claimedFlags = new HashSet<>();
+    private NBTTagCompound pendingLoad;
+    private NBTTagCompound extensionTags = new NBTTagCompound();
+    private boolean attached;
 
-    public com.hfr.shop.FactionMarketRegistry.Registration getMarketTerminal(String factionId) { return marketTerminals.get(factionId); }
-    public void setMarketTerminal(String factionId, com.hfr.shop.FactionMarketRegistry.Registration terminal) {
-        marketTerminals.put(factionId, terminal); markDirty();
+    public ClowderData(String fileName) {
+        super(fileName);
     }
-    public void clearMarketTerminal(String factionId) { if (marketTerminals.remove(factionId) != null) markDirty(); }
 
-	public ClowderData(String name) {
-		super(name);
-	}
+    @Override
+    public void readFromNBT(NBTTagCompound raw) {
+        // Forge constructs saved data before it supplies the world that owns it.
+        pendingLoad = (NBTTagCompound) raw.copy();
+        attached = false;
+    }
 
-	@Override
-	public void readFromNBT(NBTTagCompound nbt) {
-		
-		Clowder.readFromNBT(nbt);
-		ClowderTerritory.readFromNBT(nbt);
-        claimNodes.read(nbt);
-        for (Clowder faction : Clowder.clowders) if (faction.migrateCapital()) markDirty();
-        marketTerminals.clear();
-        NBTTagList terminals = nbt.getTagList("FactionMarketTerminals", 10);
-        for (int i = 0; i < terminals.tagCount(); i++) {
-            NBTTagCompound tag = terminals.getCompoundTagAt(i);
-            com.hfr.shop.FactionMarketRegistry.Registration registration = com.hfr.shop.FactionMarketRegistry.Registration.read(tag, storageOwner);
-            if (registration != null && !marketTerminals.containsKey(tag.getString("factionId")))
-                marketTerminals.put(tag.getString("factionId"), registration);
+    private void attach(World world) {
+        if (attached && pendingLoad == null) {
+            claimNodes.bind(this, world);
+            return;
         }
-		for(Clowder clowder : Clowder.clowders) {
-			clowder.reconcileCitiesFounded(null);
-			if(clowder.buildGraceUntil > System.currentTimeMillis() && !clowder.hasValidBuildGraceHome())
-				clowder.buildGraceUntil = 0L;
-		}
 
-		// Load claimed players
-		NBTTagList claimedList = nbt.getTagList("ClaimedPlayers", 8); // 8 = String
-		claimedPlayers.clear();
-		for (int i = 0; i < claimedList.tagCount(); i++) {
-			try { claimedPlayers.add(UUID.fromString(claimedList.getStringTagAt(i))); } catch (IllegalArgumentException ignored) { }
-		}
+        NBTTagCompound source = pendingLoad == null ? new NBTTagCompound() : pendingLoad;
+        Clowder.readFromNBT(source);
+        ClowderTerritory.readFromNBT(source);
+        claimNodes = new ClaimNodeSystem.Store();
+        claimNodes.read(source);
 
-	}
-
-	@Override
-	public void writeToNBT(NBTTagCompound nbt) {
-
-		Clowder.writeToNBT(nbt);
-		ClowderTerritory.writeToNBT(nbt);
-        claimNodes.write(nbt);
-        NBTTagList terminals = new NBTTagList();
-        for (java.util.Map.Entry<String, com.hfr.shop.FactionMarketRegistry.Registration> entry : marketTerminals.entrySet()) {
-            NBTTagCompound tag = entry.getValue().write(); tag.setString("factionId", entry.getKey()); terminals.appendTag(tag);
+        terminals.clear();
+        NBTTagList records = source.getTagList(TERMINALS, 10);
+        for (int i = 0; i < records.tagCount(); i++) {
+            NBTTagCompound record = records.getCompoundTagAt(i);
+            Registration terminal = Registration.read(record, world);
+            if (terminal != null) terminals.putIfAbsent(record.getString("factionId"), terminal);
         }
-        nbt.setTag("FactionMarketTerminals", terminals);
 
-		// Save claimed players
-		NBTTagList claimedList = new NBTTagList();
-		for (UUID playerUuid : claimedPlayers)
-			claimedList.appendTag(new NBTTagString(playerUuid.toString()));
-		nbt.setTag("ClaimedPlayers", claimedList);
+        claimedFlags.clear();
+        NBTTagList flags = source.getTagList(CLAIMED_FLAGS, 8);
+        for (int i = 0; i < flags.tagCount(); i++) {
+            try {
+                claimedFlags.add(UUID.fromString(flags.getStringTagAt(i)));
+            } catch (IllegalArgumentException invalidId) {
+                // Old saves may contain stale names in this UUID list.
+            }
+        }
 
-	}
+        extensionTags = new NBTTagCompound();
+        for (Object rawKey : source.func_150296_c()) {
+            String key = (String) rawKey;
+            if (!MANAGED_ROOT_TAGS.contains(key) && !MANAGED_RECORD_TAG.matcher(key).matches()) {
+                extensionTags.setTag(key, source.getTag(key).copy());
+            }
+        }
 
-	// Check if a player has claimed a flag
-	public boolean hasPlayerClaimedFlag(UUID playerUuid) {
-		return claimedPlayers.contains(playerUuid);
-	}
+        long now = System.currentTimeMillis();
+        for (Clowder faction : Clowder.clowders) {
+            if (faction.migrateCapital()) markDirty();
+            faction.reconcileCitiesFounded(null);
+            if (faction.buildGraceUntil > now && !faction.hasValidBuildGraceHome()) {
+                faction.buildGraceUntil = 0;
+                markDirty();
+            }
+        }
+        claimNodes.bind(this, world);
+        pendingLoad = null;
+        attached = true;
+    }
 
-	// Mark a player as having claimed a flag
-	public void markPlayerClaimedFlag(UUID playerUuid) {
-		if (!claimedPlayers.contains(playerUuid)) {
-			claimedPlayers.add(playerUuid);
-			markDirty(); // Mark data as dirty to save it
-		}
-	}
+    @Override
+    public void writeToNBT(NBTTagCompound out) {
+        if (!attached && pendingLoad != null) {
+            copyTags(pendingLoad, out);
+            return;
+        }
 
-	
-	private static ClowderData data = null;
-	private static World storageOwner = null;
+        copyTags(extensionTags, out);
+        Clowder.writeToNBT(out);
+        ClowderTerritory.writeToNBT(out);
+        claimNodes.write(out);
 
-	/** Clears every process-static value which belongs to one Minecraft save. */
-	public static void resetWorldState() {
-        com.hfr.leaderboard.FactionLeaderboards.clear();
-        com.hfr.clowder.ClaimTerrainService.clear();
-		data = null;
-		storageOwner = null;
-		Clowder.resetWorldState();
-		ClowderTerritory.resetWorldState();
-		CommandClowderAdmin.WARENABLED = XFConfig.warEnabledDefault;
-		CommandClowderAdmin.WAR_COOLDOWNS_DISABLED = false;
-		CommandClowderAdmin.WAR_ONLINE_CHECK_DISABLED = false;
-		CommandClowderAdmin.WAR_STATE_CHECK_DISABLED = false;
-		CommandClowderAdmin.LEGACY_WAR_ENABLED = false;
-		com.hfr.clowder.ClowderEvents.resetWorldState();
-		com.hfr.clowder.PlayerProtectionData.resetWorldState();
-		com.hfr.clowder.FactionCreationCooldownData.resetWorldState();
-		com.hfr.journeymap.ClaimOverlaySync.resetWorldState();
-		com.hfr.dynmap.XFDynmapIntegration.markDirty();
-        com.hfr.shop.XShopService.clearSessions();
-        com.hfr.shop.PlayerTraderService.clearSessions();
-	}
+        NBTTagList savedTerminals = new NBTTagList();
+        for (Map.Entry<String, Registration> entry : terminals.entrySet()) {
+            NBTTagCompound record = entry.getValue().write();
+            record.setString("factionId", entry.getKey());
+            savedTerminals.appendTag(record);
+        }
+        out.setTag(TERMINALS, savedTerminals);
 
-	public static void release(World world) {
-		if(world != null && world == storageOwner)
-			resetWorldState();
-	}
-	
-	public static ClowderData getData(World worldObj) {
+        NBTTagList savedFlags = new NBTTagList();
+        for (UUID player : claimedFlags) savedFlags.appendTag(new NBTTagString(player.toString()));
+        out.setTag(CLAIMED_FLAGS, savedFlags);
+    }
 
-		//initializeDiplomacy(worldObj);
-		//there's no way this works but let's try it
-		if(worldObj == null)
-			return null;
+    private static void copyTags(NBTTagCompound from, NBTTagCompound to) {
+        for (Object rawKey : from.func_150296_c()) {
+            String key = (String) rawKey;
+            to.setTag(key, from.getTag(key).copy());
+        }
+    }
 
-		World storageWorld = worldObj;
-		if(worldObj.provider != null && worldObj.provider.dimensionId != 0) {
-			World overworld = DimensionManager.getWorld(0);
-			if(overworld != null)
-				storageWorld = overworld;
-		}
+    public ClaimNodeSystem.Store claimNodes() { return claimNodes; }
+    public Registration getMarketTerminal(String factionId) { return terminals.get(factionId); }
+    public boolean hasPlayerClaimedFlag(UUID playerId) { return claimedFlags.contains(playerId); }
 
-		if(storageOwner != storageWorld) {
-			resetWorldState();
-			storageOwner = storageWorld;
-		}
-		if(data != null) { data.claimNodes.bind(data,storageWorld); return data; }
+    public void setMarketTerminal(String factionId, Registration terminal) {
+        terminals.put(factionId, terminal);
+        markDirty();
+    }
 
-		data = (ClowderData)storageWorld.perWorldStorage.loadData(ClowderData.class, "hfr_clowder");
-		if(data == null) {
-			data = new ClowderData("hfr_clowder");
-			storageWorld.perWorldStorage.setData("hfr_clowder", data);
-			data.markDirty();
-		}
+    public void clearMarketTerminal(String factionId) {
+        if (terminals.remove(factionId) != null) markDirty();
+    }
 
-		data.claimNodes.bind(data,storageWorld);
-		return data;
-	}
+    public void markPlayerClaimedFlag(UUID playerId) {
+        if (claimedFlags.add(playerId)) markDirty();
+    }
 
+    public static boolean isActiveClaimNodeStore(ClaimNodeSystem.Store store) {
+        return active != null && active.data.claimNodes == store;
+    }
+
+    public static ClowderData getData(World world) {
+        if (world == null || world.isRemote) return null;
+        World overworld = DimensionManager.getWorld(0);
+        World owner = world.provider == null || world.provider.dimensionId == 0 || overworld == null ? world : overworld;
+        if (active != null && active.world == owner) return active.data;
+
+        if (active != null) resetWorldState();
+        MapStorage storage = owner.perWorldStorage;
+        ClowderData loaded = (ClowderData) storage.loadData(ClowderData.class, ID);
+        boolean fresh = loaded == null;
+        ClowderData data = fresh ? new ClowderData(ID) : loaded;
+        try {
+            data.attach(owner);
+        } catch (RuntimeException failure) {
+            resetWorldState();
+            throw failure;
+        }
+        if (fresh) {
+            storage.setData(ID, data);
+            data.markDirty();
+        }
+        active = new ActiveSave(owner, data);
+        return data;
+    }
+
+    public static void release(World world) {
+        if (active != null && active.world == world) resetWorldState();
+    }
+
+    public static void resetWorldState() {
+        if (active != null) {
+            ClowderData previous = active.data;
+            NBTTagCompound checkpoint = new NBTTagCompound();
+            previous.writeToNBT(checkpoint);
+            previous.pendingLoad = checkpoint;
+            previous.attached = false;
+        }
+        active = null;
+        FactionLeaderboards.clear();
+        ClaimTerrainService.clear();
+        Clowder.resetWorldState();
+        ClowderTerritory.resetWorldState();
+        CommandClowderAdmin.WARENABLED = XFConfig.warEnabledDefault;
+        CommandClowderAdmin.WAR_COOLDOWNS_DISABLED = false;
+        CommandClowderAdmin.WAR_ONLINE_CHECK_DISABLED = false;
+        CommandClowderAdmin.WAR_STATE_CHECK_DISABLED = false;
+        CommandClowderAdmin.LEGACY_WAR_ENABLED = false;
+        ClowderEvents.resetWorldState();
+        PlayerProtectionData.resetWorldState();
+        FactionCreationCooldownData.resetWorldState();
+        ClaimOverlaySync.resetWorldState();
+        XFDynmapIntegration.markDirty();
+        XShopService.clearSessions();
+        PlayerTraderService.clearSessions();
+    }
+
+    private static final class ActiveSave {
+        private final World world;
+        private final ClowderData data;
+
+        ActiveSave(World world, ClowderData data) {
+            this.world = world;
+            this.data = data;
+        }
+    }
 }

@@ -2,6 +2,14 @@
 
 Xenofactions is a Forge factions-and-warfare mod for cities, territory, diplomacy, prestige, server shops, map editing and competitive gamemodes. The mod ID remains `hfr`; registry names and save identifiers for retained content remain stable.
 
+## Project history and attribution
+
+Xenofactions began as a fork of HbmMods' xRadar/HFR for Forge 1.7.10. The standalone Xenofactions repository records the early faction, match and map development before this multiversion repository. [xRadar upstream](https://github.com/HbmMods/xRadar) · [Standalone Xenofactions history](https://github.com/RagexPrince683/xenofactions)
+
+The maintained sources include replacement 1.7.10 Officer Chest storage, faction save binding, explosion sound dispatch, and fortification rendering. New geometry covers the retained production buildings, props, flags, capture point, debug truck, and wearable banner. Both targets use new shared faction artwork and audio. Existing chest and faction saves use their historical identifiers, and flag and sound identifiers are available to resource packs. The 1.7.10 target also retains xRadar/HFR-derived faction code and assets whose redistribution rights remain unresolved. Historical releases and commits contain the material published at the time.
+
+Production JARs carry the existing GlowingFederal MIT notice and the project attribution. The 1.7.10 JAR includes its historical Forge and FML license and credit files. The retired model exports carried a 2019 Minecraft-SMP.de copyright notice for the Minecraft-SMP Modelling Toolbox. [Project attribution](NOTICE) · [MIT notice](LICENSE) · [Forge license](MinecraftForge-License.txt) · [FML license](LICENSE-fml.txt)
+
 ## Supported targets
 
 | Minecraft | Loader | Available behavior | Build JVM / compiler | Game runtime |

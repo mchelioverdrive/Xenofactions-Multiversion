@@ -789,3 +789,18 @@
 - Generalize ordered local departure construction to upward, level and downward transitions from actual supported feet. Discover exit surfaces around the worker rather than below/near the ladder, exclude the existing trench component from exit candidates, and try short adjacent stairs before longer detours. Validate one-block rises, lift and landing clearance, ordered native attachment dependencies and the completed escape using planned geometry without requiring depot access from intermediate steps.
 - Keep real movement separate from planned blocks: place beside the grounded builder through existing native/protection hooks, confirm real footing/body clearance, then complete each landing. Retain cobblestone-first stable non-ore materials and one-item successful placement consumption. Require usable tools only for necessary clearance, protect remaining builder/landing soles and constructed steps from AOE, and keep escape stages outside ladder reconciliation.
 - Preserve the depot, unloading reason, pending output and mining cursor while resuming the original trip. Retain legacy descent NBT keys and load exact owned-corridor escape operations without a ladder-distance restriction. Report actual feet, selected exit, next builder/support/landing and exact construction rejection separately from movement failure; distinguish exhausted search budgets. Update existing GUI labels and miner documentation.
+
+2026-12-02 20:24 — Replace Officer Chest, production visuals and shared legacy assets
+
+- Use Forge's native inventory and chest container for the 1.7.10 Officer Chest. Check officer rank and distance on the server before opening, retain 27 slots and the existing tile ID, and load the original item and custom-name NBT. Render the new lockbox with an animated lid.
+- Replace the Net, University, Production Line, Temple and Grain Mill models, textures and inventory icons. Retain the Net's jammed indication and the mill's animated rotor. Chest drops now release one stack per occupied slot.
+- Use new synthesized cues under the existing 1.7.10 and 1.16.5 sound IDs, including team-match cues on 1.7.10 and the border cue on both targets. Preserve the explosion cue distance bands, packet layout and optional MCHeli entry points. Route explosion playback through the owning client thread.
+- Replace the shared built-in faction patterns, zone banners, foundation and asphalt textures, and tool and prestige icons. Existing flag choices and resource identifiers resolve to the new artwork.
+- Include the existing MIT notice and historical attribution in both JARs. Include the legacy Forge and FML notices in the 1.7.10 JAR and verify their presence during production packaging.
+
+
+2026-12-03 00:09 — Replace legacy model rendering and faction save binding
+
+- Remove the inherited TMT runtime and the old model loader. Use retained OBJ geometry for the Warp Tent, gabion and statue, and vanilla torso attachment for the wearable faction banner with built-in and custom designs.
+- Use new chunk geometry for palisades, masonry walls, concrete barriers and sandbags. Replace the remaining inherited OBJ geometry and matching textures for flags, capture points and the debug truck. Preserve the block metadata orientations, flag cloth groups and resource identifiers used by the retained render paths.
+- Bind faction saves to the owning server world and hydrate live state after attaching the native save. Preserve opaque root tags outside the legacy record namespaces and use dense territory records. Continue to read legacy packed overworld coordinates and dimension-qualified keys under the existing save ID.

@@ -4,10 +4,7 @@ import com.hfr.lib.RefStrings;
 import com.hfr.client.render.GpuModel;
 import com.hfr.client.render.GpuModelManager;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.model.AdvancedModelLoader;
-import net.minecraftforge.client.model.IModelCustom;
 
 public class ResourceManager {
 
@@ -44,29 +41,18 @@ public class ResourceManager {
 	public static final GpuModel flag_big = GpuModelManager.obj("models/flag_big.obj",true);
 
 	public static final GpuModel statue = GpuModelManager.obj("models/ModelStatue.obj");
+	public static final ResourceLocation statue_tex = new ResourceLocation(RefStrings.MODID, "textures/models/statue.png");
 
-    public static final GpuModel mill = GpuModelManager.create(com.hfr.client.render.GpuTmtModels::mill);
-    public static final GpuModel hesco = GpuModelManager.create(com.hfr.client.render.GpuTmtModels::hesco);
-    public static final GpuModel tent = GpuModelManager.create(com.hfr.client.render.GpuTmtModels::tent);
+    public static final GpuModel mill = GpuModelManager.obj("models/grainmill.obj");
+    public static final float MILL_ROTOR_Y = 4.73F;
+    public static final float MILL_ROTOR_Z = -1.59F;
+    public static final ResourceLocation mill_tex = new ResourceLocation(RefStrings.MODID, "textures/models/grainmill.png");
+    public static final GpuModel hesco = GpuModelManager.obj("models/props/hesco.obj");
+    public static final ResourceLocation hesco_tex = new ResourceLocation(RefStrings.MODID, "textures/models/hesco.png");
+    public static final GpuModel tent = GpuModelManager.obj("models/props/warp_tent.obj");
+    public static final ResourceLocation tent_tex = new ResourceLocation(RefStrings.MODID, "textures/models/warp_tent.png");
 
-	public static final ResourceLocation tmt_hescoblock = new ResourceLocation(RefStrings.MODID, "textures/models/tmt/Skin_Block_hescoblock.png");
-
-	public static final ResourceLocation tmt_tptent = new ResourceLocation(RefStrings.MODID, "textures/models/tmt/Skin_Block_tptent.png");
-	public static final ResourceLocation tmt_statue = new ResourceLocation(RefStrings.MODID, "textures/models/tmt/SkinSamothrace.png");
-	public static final ResourceLocation tmt_mill = new ResourceLocation(RefStrings.MODID, "textures/models/tmt/Skin_Grainmill.png");
-	public static volatile IModelCustom palisade = AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/props/palisade.obj"));
-	public static volatile IModelCustom wall = AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/props/wall.obj"));
-	public static volatile IModelCustom berliner = AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/props/berliner.obj"));
-
-	public static volatile IModelCustom sandbags = AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID, "models/props/sandbags.obj"));
-    public static void reloadBlockModels() {
-        palisade=reloadBlock("palisade",palisade);wall=reloadBlock("wall",wall);
-        berliner=reloadBlock("berliner",berliner);sandbags=reloadBlock("sandbags",sandbags);
-        if(Minecraft.getMinecraft().renderGlobal!=null)
-            Minecraft.getMinecraft().renderGlobal.loadRenderers();
-    }
-    private static IModelCustom reloadBlock(String name,IModelCustom previous) {
-        try {return AdvancedModelLoader.loadModel(new ResourceLocation(RefStrings.MODID,"models/props/"+name+".obj"));}
-        catch(RuntimeException failure){MainRegistry.logger.error("Could not reload chunk model "+name+"; retaining previous model",failure);return previous;}
+    public static void register() {
+        GpuModelManager.register();
     }
 }
