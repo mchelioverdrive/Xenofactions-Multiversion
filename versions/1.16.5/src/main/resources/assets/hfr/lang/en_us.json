@@ -15,5 +15,11 @@
   "item.hfr.item.mult_alloy": "Multitool",
   "item.hfr.item.clowder_map": "Claim Map",
   "item.hfr.item.debug": "Debug Protection Bypass",
-  "block.hfr.tile.player_trader": "Player Trader"
+  "block.hfr.tile.player_trader": "Player Trader",
+  "commands.hfr.chatfilter.usage": "/xchatfilter <add <word or phrase>|remove <word or phrase>|list|reload>",
+  "commands.hfr.chatfilter.added": "Chat filter entry added.",
+  "commands.hfr.chatfilter.removed": "Chat filter entry removed.",
+  "commands.hfr.chatfilter.list": "Active chat filter entries (%s)",
+  "commands.hfr.chatfilter.reloaded": "Chat filter reloaded.",
+  "commands.hfr.chatfilter.failed": "Chat filter entries were not changed. %s"
 }

@@ -106,7 +106,7 @@ Invitations are saved in the existing faction data with faction and player UUIDs
 | `/c setwarp <name>` or `/c addwarp <name>` | Create a named faction warp. |
 | `/c delwarp <name>` | Delete a faction warp. |
 | `/c warp <name>` | Use a faction warp. |
-| `/c warps` | List faction warps. |
+| `/c warps` or `/c listwarps` | List faction warps. |
 | `/c gracebuild` | Use faction build grace when enabled. |
 
 `/clowder` and `/c` use the same city handler. City actions are explicit: unknown actions (including misspellings such as `city ugrade`) and extra arguments return usage, never a founding item. Use `/c claim <city name>` for founding. The command menu's upgrade action sends the fixed `/clowder city upgrade` command.

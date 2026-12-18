@@ -4,8 +4,14 @@ import com.hfr.xfgui.XFCommandArgument.Type; import com.hfr.xfgui.XFCommandDefin
 public final class XFCommandCatalog { private static final List<XFCommandDefinition> COMMANDS = new ArrayList<XFCommandDefinition>(); static { build(); validate(); } private XFCommandCatalog(){}
  public static List<XFCommandDefinition> getCommands(){return Collections.unmodifiableList(COMMANDS);} public static boolean isEnabled(XFCommandDefinition d){return d.configRequirement==null || (!"tdm".equals(d.configRequirement) || XFConfig.enableTDM) && (!"xflags".equals(d.configRequirement) || XFConfig.enableConquestFlagsCommand) && (!"customflags".equals(d.configRequirement) || XFConfig.enableCustomFactionFlags);}
  private static XFCommandArgument a(String k, Type t, boolean r){return new XFCommandArgument(k,t,r);} private static XFCommandArgument text(String k, boolean r, boolean spaces){return new XFCommandArgument(k, spaces?Type.FREE_TEXT:Type.OPTIONAL_TEXT, r, spaces);} private static void add(String id, Category c, String root, String sub, String usage, boolean danger, int op, String rank, String cfg, XFCommandArgument... args){COMMANDS.add(new XFCommandDefinition(id,c,"xf.command."+id+".name","xf.command."+id+".desc",root,sub,aliases(root,sub),usage.startsWith("/")?"xf.command."+id+".usage":usage,args,op,rank,danger,cfg));}
- private static String[] aliases(String root,String sub){ if("clowder".equals(root)) return new String[]{"/c"+(sub==null?"":" "+sub)}; if("xclowder".equals(root)) return new String[]{"/xc"+(sub==null?"":" "+sub)}; if("xdaily".equals(root)) return new String[]{"/daily"}; if("xshop".equals(root)) return new String[]{"/shop"+(sub==null?"":" "+sub)}; return new String[0]; }
+ private static String[] aliases(String root,String sub){ if("clowder".equals(root) && "warps".equals(sub)) return new String[]{"/c warps", "/c listwarps", "/clowder listwarps"}; if("clowder".equals(root)) return new String[]{"/c"+(sub==null?"":" "+sub)}; if("xclowder".equals(root)) return new String[]{"/xc"+(sub==null?"":" "+sub)}; if("xdaily".equals(root)) return new String[]{"/daily"}; if("xshop".equals(root)) return new String[]{"/shop"+(sub==null?"":" "+sub)}; return new String[0]; }
  private static void build(){
+ for(String action:new String[]{"add","remove","list","reload"}) {
+     XFCommandArgument[] args = "add".equals(action) || "remove".equals(action)
+             ? new XFCommandArgument[]{text("xf.arg.chatfilter_entry",true,true)} : new XFCommandArgument[0];
+     add("xchatfilter_"+action,Category.ADMIN,"xchatfilter",action,"/xchatfilter "+action,
+             "remove".equals(action),3,null,null,args);
+ }
  add("xc_presence_show",Category.ADMIN,"xclowder","presence show","commands.hfr.presence.usage",false,3,null,null);
  for(String setting:com.hfr.config.PlayerPresenceConfig.SETTINGS)
      add("xc_presence_"+setting,Category.ADMIN,"xclowder","presence set "+setting,"commands.hfr.presence."+setting+".usage",false,3,null,null,

@@ -388,7 +388,7 @@ Item tooltips, NEI machine information and hovering machine GUI titles show plac
 
 World/entity restrictions, entity effects/immunity, cave sickness, rectangular border, vanilla stone drops, chat filter and diagnostic logging remain configurable. Radar/forcefield, RF/oil/nuclear, weapons, stock/tax, obsolete-building rates are no longer read or generated. Old keys may remain in an existing Forge config and are ignored; no destructive rewrite is performed.
 
-The `enableChatFilter` setting defaults to `true`. On the server, it applies the existing substitutions to public player chat before Minecraft delivery and optional external relay. Clients recognize these finalized public messages and do not filter them again; their local toggle cannot undo server filtering. The client setting still filters other displayed text and translation arguments while preserving component formatting, click actions and hover events. URL clicks use Minecraft's normal Web Links and Prompt on Links settings; the filter leaves action targets and hover contents unchanged.
+The `enableChatFilter` setting defaults to `true`. The server filters player communication before delivery, including public chat sent to an external relay. See the [chat filter section](server-administration.md#chat-filter) for the file format and commands.
 
 ## AFK announcements and admin chat prefix
 

@@ -178,7 +178,6 @@ public class ClientProxy extends ServerProxy
 		} });
 	}
 
-	public static KeyBinding filter = new KeyBinding("Toggle chat filter", 62, "xRadar");
 
 	public static KeyBinding flushLog = new KeyBinding("Flush extended debugging log", 0, "xRadar");
 	public static KeyBinding tdmMenu = new KeyBinding("key.hfr.tdmmenu", Keyboard.KEY_L, "key.categories.hfr.xenofactions");
@@ -219,7 +218,6 @@ public class ClientProxy extends ServerProxy
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityWallImage.class, new RenderWallImage());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityFactionLeaderboard.class, new com.hfr.render.RenderFactionLeaderboard());
 
-		ClientRegistry.registerKeyBinding(filter);
 
 		ClientRegistry.registerKeyBinding(flushLog);
 		ClientRegistry.registerKeyBinding(tdmMenu);

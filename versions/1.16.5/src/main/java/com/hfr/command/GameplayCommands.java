@@ -44,7 +44,7 @@ public final class GameplayCommands {
                 "/c create <name>, info [faction], list, comrades, leave, disband <own faction>; /cc [public|faction|alliance|mute|unmute].",
                 "/c apply/join <faction>, invite/uninvite <player> (Officer+), applicants, accept/deny/kick <player>, promote/demote/owner <player>.",
                 "/c rename <name>, motd <text>, color <hex>, flag <pattern>, listflags, gracebuild; permissions [ally|neutral] <build|destroy|container|interact|switch> <true|false>.",
-                "/c claim <city name>, city upgrade/cancelmove/recovermove, nameclaim <name>, capital [set <city>], sethome, home, setwarp/delwarp/warp <name>, warps; /xmap.",
+                "/c claim <city name>, city upgrade/cancelmove/recovermove, nameclaim <name>, capital [set <city>], sethome, home, setwarp/delwarp/warp <name>, warps (alias listwarps); /xmap.",
                 "/c balance, deposit <amount>, alliance, befriend <faction|player>, acceptfriend <faction|player>, unfriend <faction>, setallywarp, allywarp <faction>, merge/acceptmerge <faction>, enemy/unenemy <faction>.",
                 "/c declarewar <faction>, listwars, peace <faction> [city], acceptpeace/ceasefire/acceptceasefire/surrender/acceptsurrender/defendally <faction>, retreat, stonedrops [page]; /xflags, /xmulti, /xignore <player>."
         };
@@ -104,7 +104,9 @@ public final class GameplayCommands {
         d.register(Commands.literal("c").then(Commands.literal("listflags").executes(c -> { c.getSource().sendSuccess(new StringTextComponent("tri, vtri, bcross, wcross, julia, ussr, asterisk"), false); return 1; }).then(Commands.argument("page", IntegerArgumentType.integer()).executes(c -> { c.getSource().sendSuccess(new StringTextComponent("tri, vtri, bcross, wcross, julia, ussr, asterisk"), false); return 1; }))));
         for (String action : new String[]{"merge", "acceptmerge"}) d.register(Commands.literal("c").then(Commands.literal(action).then(faction().executes(c -> run(c, (g, p) -> g.merge(p, StringArgumentType.getString(c, "faction"), action.equals("acceptmerge")))))));
         for (String action : new String[]{"addwarp", "setwarp", "delwarp", "warp"}) d.register(Commands.literal("c").then(Commands.literal(action).then(Commands.argument("warp", StringArgumentType.word()).executes(c -> run(c, (g, p) -> g.warp(p, action.equals("setwarp") ? "addwarp" : action, StringArgumentType.getString(c, "warp")))))));
-        d.register(Commands.literal("c").then(Commands.literal("warps").executes(c -> run(c, (g, p) -> g.warp(p, "warps", "")))));
+        for (String alias : new String[]{"warps", "listwarps"}) {
+            d.register(Commands.literal("c").then(Commands.literal(alias).executes(c -> run(c, (g, p) -> g.warp(p, "warps", "")))));
+        }
         d.register(Commands.literal("c").then(Commands.literal("retreat").executes(c -> run(c, (g, p) -> { g.require(p, 1); return "POV: I mog you"; }))));
         for (String[] actions : new String[][]{{"forcejoin", "forcejoin"}, {"fj", "forcejoin"}, {"forcekick", "forcekick"}, {"fk", "forcekick"}, {"forcerename", "forcerename"}, {"fr", "forcerename"}, {"rename", "rename"}})
             d.register(Commands.literal("xc").requires(s -> s.hasPermission(3)).then(Commands.literal(actions[0]).then(name("value").executes(c -> run(c, (g, p) -> com.hfr.server.FactionService.get(p.getServer()).admin(p, actions[1], StringArgumentType.getString(c, "value")))))));

@@ -62,7 +62,6 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.util.ForgeDirection;
 
-import static com.hfr.main.MainRegistry.sub;
 
 public class CommandClowder extends CommandBase {
 
@@ -109,23 +108,7 @@ public class CommandClowder extends CommandBase {
 
 	//fuck bob and his entire ass spaghetti monster of a command system
 
-	//todone fix
-	//private String sanitizeFactionName(String name) {
-	//	String sanitized = name;
-	//	for (Map.Entry<String, String> entry : sub.entrySet()) {
-	//		sanitized = sanitized.replaceAll(entry.getKey(), entry.getValue());
-	//	}
-	//	return sanitized;
-	//}
-
-	private boolean containsBannedWord(String name) {
-		for (String pattern : sub.keySet()) {
-			if (name.toLowerCase().matches(".*" + pattern + ".*")) {
-				return true;
-			}
-		}
-		return false;
-	}
+    private boolean containsBannedWord(String name) { return MainRegistry.playerChatFilter.matches(name); }
 
 	@Override
 	public void processCommand(ICommandSender sender, String[] args) {
@@ -220,7 +203,7 @@ public class CommandClowder extends CommandBase {
 		if(cmd.equals("addwarp") || cmd.equals("setwarp")) { if(!requireArgs(sender, cmd, args, 2)) return; cmdAddWarp(sender, args[1]); return; }
 		if(cmd.equals("delwarp")) { if(!requireArgs(sender, cmd, args, 2)) return; cmdDelWarp(sender, args[1]); return; }
 		if(cmd.equals("warp")) { if(!requireArgs(sender, cmd, args, 2)) return; cmdWarp(sender, args[1]); return; }
-		if(cmd.equals("warps")) { cmdWarps(sender); return; }
+		if(cmd.equals("warps") || cmd.equals("listwarps")) { cmdWarps(sender); return; }
 		if(cmd.equals("balance")) { cmdBalance(sender); return; }
 		if(cmd.equals("deposit")) { if(!requireArgs(sender, cmd, args, 2)) return; cmdDeposit(sender, args[1]); return; }
 
@@ -375,7 +358,7 @@ public class CommandClowder extends CommandBase {
 			sender.addChatMessage(new ChatComponentText(COMMAND + "-setwarp <name>" + TITLE + " - Creates a faction warp"));
 			sender.addChatMessage(new ChatComponentText(COMMAND + "-delwarp <name>" + TITLE + " - Removes a faction warp"));
 			sender.addChatMessage(new ChatComponentText(COMMAND + "-warp <name>" + TITLE + " - Teleports to a faction warp"));
-			sender.addChatMessage(new ChatComponentText(COMMAND + "-warps" + TITLE + " - Lists faction warps"));
+			sender.addChatMessage(new ChatComponentText(COMMAND + "-warps (alias: listwarps)" + TITLE + " - Lists faction warps"));
 			sender.addChatMessage(new ChatComponentText(COMMAND + "-claim <city name>" + TITLE + " - Creates a named City Center"));
 			sender.addChatMessage(new ChatComponentText(COMMAND_LEADER + "-city upgrade" + TITLE + " - Upgrades the City Center for your current claim"));
             sender.addChatMessage(new ChatComponentText(COMMAND_LEADER + "-city terrain [retry]" + TITLE + " - Terrain eligibility here; officers can retry current city expansion"));
@@ -2447,7 +2430,7 @@ private void cmdCreate(ICommandSender sender, String name) {
 	private String[] getPlayerCommandNames() {
 		return new String[] { "help", "enemy", "unenemy", "stonedrops", "create", "disband", "info", "list", "comrades", "alliance", "allies", "allylist", "permissions", "perms", "leave", "apply", "join", "invite", "uninvite",
 				"applicants", "accept", "deny", "kick", "owner", "promote", "demote", "rename", "color", "motd",
-				"listflags", "flag", "gracebuild", "sethome", "home", "setwarp", "addwarp", "delwarp", "warp", "warps",
+				"listflags", "flag", "gracebuild", "sethome", "home", "setwarp", "addwarp", "delwarp", "warp", "warps", "listwarps",
                 "claim", "city", "capital", "nameclaim", "balance", "deposit", "befriend", "ally", "acceptfriend",
 				"acceptally", "unfriend", "unally", "setallywarp", "allywarp", "merge", "acceptmerge", "declarewar", "war", "listwars",
 				"peace", "acceptpeace", "ceasefire", "acceptceasefire", "surrender", "acceptsurrender", "defendally" };

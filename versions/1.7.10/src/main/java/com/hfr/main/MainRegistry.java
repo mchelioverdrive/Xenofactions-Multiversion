@@ -171,7 +171,8 @@ public class MainRegistry
 
 	public static boolean hfr_powerlog = false;
 
-	public static HashMap<String, String> sub = new HashMap();
+	public static com.hfr.chat.ChatFilter playerChatFilter;
+    private static java.nio.file.Path chatFilterFile;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final File SAVE_FILE = new File("config/stonedrops.json");
@@ -371,176 +372,6 @@ public class MainRegistry
 			FMLCommonHandler.instance().bus().register(tdmHandler);
 		}
 
-		//todone: make chat filter apply to faction names so we don't have edgelords putting swastikas and shit in their fac names
-		//todone pick which name should be used for the faction name (so the censored one)
-		sub.put(regexify("sex mod"), "funnies");
-		sub.put(regexify("fuck"), "frick");
-		sub.put(regexify("nigga"), "african american");
-		sub.put(regexify("nigger"), "african american");
-		sub.put(regexify("faggot"), "homosexual");
-		sub.put(regexify("gay"), "homosexual");
-		sub.put(regexify("fag"), "cigarette");
-		sub.put(regexify("cunt"), "immanuel kant");
-		sub.put(regexify("penis"), "pee pee");
-		sub.put(regexify("cock"), "rooster");
-		sub.put(regexify("dick"), "richard nixon");
-		sub.put(regexify("shit"), "crap");
-		sub.put(regexify("bitch"), "dog");
-		sub.put(regexify("pussy"), "kitten");
-		sub.put(regexify("bastard"), "illegitimate child");
-		sub.put(regexify("goddamn"), "goshdarn");
-		sub.put(regexify("damn"), "darn");
-		sub.put(regexify("asshole"), "poohole");
-		//sub.put(regexify("jew"), "יהודי");
-		//the overton window shifted so this is like acceptable or something idk I mean it can just be a general term too so it's not derog
-		sub.put(regexify("kike"), "יהודי");
-		sub.put(regexify("kys"), "stop");
-		sub.put(regexify("kill yourself"), "reconsider your life choices");
-		sub.put(regexify("chink"), "eastern asian fellow");
-		sub.put(regexify(" ass "), " butté ");
-		sub.put(regexify("cracker"), "caucasian");
-		sub.put(regexify("gook"), "vietnamese");
-		sub.put(regexify("cuck"), "lad");
-		sub.put(regexify("negro"), "melanine man");
-		sub.put(regexify("negroid"), "african-like");
-		sub.put(regexify("groid"), "OWO :3 haiiiii you like boys don't you :3");
-		sub.put(regexify(" coon "), "overweight");
-		//weirdly just decides to like replace unrelated shit
-		sub.put(regexify("penis"), "junk");
-		//sub.put(regexify("twat"), "天安门广场大屠杀");
-		//sub.put(regexify("idiot"), "傻子");
-		//unicode errors
-		sub.put(regexify("whore"), "hussy");
-		sub.put(regexify("pornography"), "naughty pics");
-		sub.put(regexify("porn"), "cartoons");
-		sub.put(regexify("hentai"), "naughty cartoons");
-		sub.put(regexify("porch monkey"), "owo im a furry uwu");
-		sub.put(regexify("woke"), "furry");
-		sub.put(regexify("moon cricket"), "I own a fursuit");
-		sub.put(regexify("50% 13%"), "*wags tail cutely OWO :3");
-		sub.put(regexify("13% 50%"), "*wags tail cutely OWO :3");
-		sub.put(regexify("13 50"), "*wags tail cutely OWO :3");
-		sub.put(regexify("1350"), "*wags tail cutely OWO :3");
-		sub.put(regexify("melon muncher"), "uwu x3");
-		sub.put(regexify("beaner"), "I like beans :3");
-		sub.put(regexify("sigma"), "fur suiter");
-		sub.put(regexify("ragex chan"), "I'm a furry uwu");
-		sub.put(regexify("gator bait"), "my fursona is an alligator :3");
-		sub.put(regexify("be my girlfriend"), "I'm a lonely middle aged man");
-		sub.put(regexify("rape"), "haiiii :3");
-		sub.put(regexify("soylent"), "chad sauce");
-		sub.put(regexify("xenobyte"), "I'm a furry uwu");
-		sub.put(regexify("xradar"), "xenofactions");
-		//the psyop is working
-		sub.put(regexify("blackie"), "YES KING");
-		sub.put(regexify("cotton picker"), "I'm from rust");
-		sub.put(regexify("jiggabo"), "OWO maxxing rn");
-		sub.put(regexify("ragex chan"), "I'm a furry uwu");
-		sub.put(regexify("crow"), "I probably said something not nice >< uwu x3");
-		sub.put(regexify("jungle bunny"), "I like bunny girls x3 rawr");
-		sub.put(regexify("kaffir"), "I dont like yuuus x3");
-		sub.put(regexify("mayonnaise monkey"), "I'm a furry x3");
-		sub.put(regexify("mayo monkey"), "I wear thigh highs to bed :33");
-		sub.put(regexify("niglet"), "UwU x3 haiiiiii");
-		sub.put(regexify("niggerlet"), "UwU x3 haiiiiii");
-		sub.put(regexify("nog"), "I'm a furry x333");
-		sub.put(regexify("shitskin"), "What in the whiskers?! :3");
-		sub.put(regexify("spade"), "What the actual fur?! OWO :3");
-		sub.put(regexify("spook "), "OmO Pawsitively ridiculous! :3");
-		sub.put(regexify("tar baby"), "Fuzz nuggets! :33");
-		sub.put(regexify("my bad gang"), "Fluff me sideways!");
-		sub.put(regexify("mb gng"), "Fluff me sideways!");
-		sub.put(regexify("uncle tom"), "lawyer :3");
-		sub.put(regexify("wigger"), "Paw-sitively shocking! OwO");
-		sub.put(regexify("white trash"), "UwU have u heard of the boykisser meme x3");
-		sub.put(regexify("pajeet"), "Fwend :33");
-		sub.put(regexify("gang gang"), "guys how do I clean my fursuits ><");
-		sub.put(regexify("raghead"), "Yiff maxxing rn x3 UwU");
-		sub.put(regexify("buck "), "you like boyys dont you x333");
-		sub.put(regexify("cracka"), "Fur-tastic! :3");
-		sub.put(regexify("trenbolone acetate"), "turkesteron and go2 max");
-		//sub.put(regexify("`1989`"), "please respect our chinese partners uwu");
-		sub.put(regexify("tiannamen square massacre"), "never happened");
-		sub.put(regexify(" mao "), "mandela");
-		sub.put(regexify("hotdog"), "please respect our north korean partners");
-		sub.put(regexify("janny"), "terrorist");
-		sub.put(regexify("jannie"), "terrorist");
-		sub.put(regexify("janitors"), "terrorist");
-		sub.put(regexify("卍"), "furry");
-		sub.put(regexify("卐"), "extreme furry");
-		sub.put(regexify("tranny"), "yiff enjoyer");
-		sub.put(regexify("trannies"), "yiff enjoyers");
-		sub.put(regexify("troon"), "fwen");
-		sub.put(regexify("trannyfag"), "furry");
-		sub.put(regexify("trannyfaggot"), "furry");
-		sub.put(regexify("intcraft"), "bad serb");
-		//this '' doesn't actually work
-		sub.put(regexify(" tap "), "turkish coding");
-		sub.put(regexify("tyrants and plebians"), "turkish coding");
-		sub.put(regexify("monorisu"), "turkish coding");
-		sub.put(regexify("mono"), "turkish coding");
-		sub.put(regexify("labjac"), "turkish coding");
-		sub.put(regexify("bobcat"), "fat german");
-		sub.put(regexify("atom_14_a"), "fat hispanic");
-		sub.put(regexify("dr nostalgia"), "fat bronie");
-		sub.put(regexify("drnostalgia"), "fat bronie");
-		sub.put(regexify("hbm"), "hated by many");
-		sub.put(regexify("duck "), "annoying redditor talk");
-		sub.put(regexify("chungus"), "annoying redditor talk");
-		sub.put(regexify("wholesome"), "annoying redditor talk");
-		sub.put(regexify("job"), "pawj*b");
-		sub.put(regexify("fuck dog"), "I have a bestiality fetish and I can't stop projecting");
-		sub.put(regexify(" vic "), "model stealer");
-		sub.put(regexify("vic's modern warfare"), "complete garbage");
-		sub.put(regexify("event "), "iteration");
-		sub.put(regexify("skibidi"), "iq reduction");
-		sub.put(regexify("minors"), "./ban @whoeversaid this :3");
-		//sub.put(regexify("'cp'"), "./ban @whoeversaid this :3");
-		//I'm gonna be honest, airpiglet should just be banned.
-		sub.put(regexify("children"), "I'm epstein");
-		sub.put(regexify("kid "), "I'm epstein");
-		sub.put(regexify(" kids "), "I'm epstein");
-		sub.put(regexify("f4g"), "I'm in the closet");
-		sub.put(regexify("trçnny"), "Obsessed");
-		sub.put(regexify("kafir"), "Hey man that's like not nice or something");
-		sub.put(regexify("hitler"), "coal mines");
-		sub.put(regexify("piggie"), "large person");
-		sub.put(regexify("code"), "I'm probably crying about something");
-		sub.put(regexify("unmute "), "I'm definitely crying about something");
-		sub.put(regexify("goy"), "clueless");
-		sub.put(regexify("flans"), "-4 tps");
-		//sub.put(regexify("mute "), "I'm probably bitching about something");
-		//will conflict with /c mute...?
-		sub.put(regexify("white power"), "I'm probably american and fat");
-		sub.put(regexify("aryan"), "indian");
-		sub.put(regexify("ngger"), "african american");
-		//sub.put(regexify("server"), "I'm complaining");
-		//possibly
-		sub.put(regexify("nig "), "african american");
-		sub.put(regexify("tr@ns"), "yiff enjoyer");
-		sub.put(regexify("slave"), "helper");
-		sub.put(regexify("n¡gger"), "african american");
-		sub.put(regexify("rapist"), "someone who really likes rap music");
-		sub.put(regexify("chatgpt"), "I can't code");
-		sub.put(regexify("hoi4"), "not this server");
-		sub.put(regexify("gaped"), "I am strange");
-		sub.put(regexify("gaping"), "I am very strange");
-		sub.put(regexify("jeet"), "indian");
-		sub.put(regexify("impregnation"), "why am I talking about this on a minecraft server");
-		sub.put(regexify("doxxed"), "I want my ip leaked");
-		sub.put(regexify("kigger"), "african american");
-		sub.put(regexify("klu klux"), "I'm a furry");
-		sub.put(regexify("ai code"), "I can't code");
-		sub.put(regexify("negar"), "african american");
-		sub.put(regexify("ngger"), "african american");
-		sub.put(regexify("doxxbin"), "I'm furry");
-		sub.put(regexify("doxbin"), "I'm furry");
-		sub.put(regexify("neegar"), "I'm furry");
-		sub.put(regexify("peepee"), "I have a problem");
-		sub.put(regexify("little girls"), "I'm epstein");
-		sub.put(regexify("breed you"), "I'm furry");
-		sub.put(regexify("white rights"), "I'm furry");
-		sub.put(regexify("azov"), "larp");
 
 		//1984
 
@@ -602,45 +433,7 @@ public class MainRegistry
 	    //DimensionManager.registerDimension(15, 15);
 	}
 
-	private String regexify(String string) {
 
-		String neue = "(?i)";
-		boolean first = true;
-
-		for(char c : string.toCharArray()) {
-
-			if(!first)
-				neue += "[ \\.\\-_@$!#:;&\\(\\)\\-¶,\\.\\?+×÷=%/*€£￦¥¿¡^\\[\\]<>~`§μ¬Г´·\\{\\}©|¤Ωθฯ]{0,3}";
-
-			first = false;
-
-			if(c == 'a') {
-				neue += "[aäáàâåǎ]";
-			} else if(c == 'c') {
-				neue += "[cĉčćç]";
-			} else if(c == 'e') {
-				neue += "[eëéèêě]";
-			} else if(c == 'i') {
-				neue += "[iịǐíìîï]";
-			} else if(c == 'j') {
-				neue += "[jĵǰ]";
-			} else if(c == 'm') {
-				neue += "[mṃ]";
-			} else if(c == 'n') {
-				neue += "[nňṇńņ]";
-			} else if(c == 'o') {
-				neue += "[oöóòôǒọ]";
-			} else if(c == 's') {
-				neue += "[sŝšṣśşŝ]";
-			} else if(c == 'u') {
-				neue += "[uüúùûůǔụ]";
-			} else {
-				neue += c;
-			}
-		}
-
-		return neue;
-	}
 
 	@EventHandler
 	public static void load(FMLInitializationEvent event)
@@ -672,6 +465,13 @@ public class MainRegistry
 
 	@Mod.EventHandler
 	public void serverStarting(FMLServerStartingEvent event) {
+        playerChatFilter = new com.hfr.chat.ChatFilter(chatFilterFile);
+        try {
+            playerChatFilter.reload();
+        } catch (java.io.IOException failure) {
+            logger.error("Could not load chat-filter.txt. Using bundled defaults.", failure);
+        }
+        event.registerServerCommand(new com.hfr.command.CommandChatFilter());
         PlayerActivityTracker.clear();
         com.hfr.rewards.ChatRewardService.clear();
         com.hfr.rewards.ChatRewardConfig.load();
@@ -792,6 +592,7 @@ public class MainRegistry
 		PacketDispatcher.registerPackets();
 
 		config = new Configuration(event.getSuggestedConfigurationFile());
+        chatFilterFile = event.getModConfigurationDirectory().toPath().resolve("chat-filter.txt");
         com.hfr.rewards.ChatRewardConfig.configure(event.getModConfigurationDirectory());
         com.hfr.daily.DailyRewardConfig.configure(event.getModConfigurationDirectory());
 
@@ -1073,7 +874,7 @@ public class MainRegistry
         freeRaid = createConfigBool(config, XFConfig.CAT_CLAIMS, "freeRaid", "Enabling this will cause all raidability checks to be ignored, everyone will alway be raidable", true);
 
         Property prop_chatfilter = config.get(XFConfig.CAT_LEGACY_CHAT, "enableChatFilter", true);
-        prop_chatfilter.comment = "Enables server public chat filtering and client display filtering";
+        prop_chatfilter.comment = "Enables server filtering of player communication";
         prop_chatfilter.setRequiresMcRestart(false);
         prop_chatfilter.setRequiresWorldRestart(false);
         chatfilter = prop_chatfilter.getBoolean(true);

@@ -22,7 +22,7 @@
 
 ## Public chat and Discord bridges
 
-On 1.7.10, Xenofactions owns public chat dispatch and cancels the vanilla chat event. Use a Nilcord build with finalized public chat support together with the matching Xenofactions build. Server `enableChatFilter` controls public message substitutions; faction/alliance channels, private messages, commands and muted senders never enter the external relay. Recipient ignores remain local delivery preferences rather than a global ban on public relay.
+On 1.7.10, Xenofactions owns public chat dispatch and cancels the vanilla chat event. Use a Nilcord build with finalized public chat support together with the matching Xenofactions build. Server `enableChatFilter` controls player message substitutions; faction/alliance channels, private messages, commands and muted senders never enter the external relay. Recipient ignores remain local delivery preferences rather than a global ban on public relay.
 
 For optional bridge developers, `com.hfr.api.PublicChat.addListener(BiConsumer<EntityPlayerMP, String>)` registers a callback once during mod initialization; `removeListener` removes the same callback instance. Callbacks receive the approved message body after public Minecraft delivery, on the existing chat dispatch thread. Keep Discord formatting and sender identity separate from the body. Resolve this API optionally and skip the raw Forge path while Xenofactions owns chat; never relay canceled raw input when the API is absent. Xenofactions requires no Discord mod. This API is scoped to 1.7.10; Nilcord has no 1.16.5 target.
 
@@ -201,3 +201,16 @@ Selections are per administrator and temporary. Saved regions persist automatica
 Leaving an exemption's edge span while still outside the map returns a player safely to the configured Earth map center, as does clearing an active player exemption. Moving into the valid map needs no teleport, and ordinary non-exempt boundary crossings continue to use the existing wrap behavior. Very large non-exempt displacements are reduced to an in-bounds destination in one operation instead of repeatedly wrapping on subsequent ticks. The saved region/NBT format is unchanged.
 
 `earthBoundaryEnabled` is the default only when a world has no saved runtime choice. Runtime on/off changes and exemptions persist in the world's `xenofactions_earth_boundary` saved data; legacy named exemptions remain compatible. Changing runtime state never changes the configured center, radii, or safety margin. Disabling enforcement leaves exemptions intact, ready for later re-enabling.
+
+## Chat filter
+
+On Forge 1.7.10 and 1.16.5, administrators with permission level 3 or the server console can use these commands.
+
+- Add a word or phrase with /xchatfilter add <word or phrase>.
+- Remove an entry with /xchatfilter remove <word or phrase>.
+- Inspect the active entries with /xchatfilter list.
+- Apply manual file edits with /xchatfilter reload.
+
+The server creates config/chat-filter.txt from the bundled substitutions. Use UTF-8 and put one word or phrase on each line. Lines beginning with # are comments. Use a tab after the phrase to specify a replacement. A phrase on its own is replaced with ***. Command edits save and apply immediately. An invalid file leaves the active filter in place.
+
+The enableChatFilter setting controls enforcement. For 1.16.5, it is in the chat section of xenofactions-foundation.toml. Command help, warp lists, and other informational replies are displayed as sent.

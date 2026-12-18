@@ -4,8 +4,6 @@ import com.hfr.render.util.RenderAccessoryUtility;
 
 import java.util.HashMap;
 import java.util.List;
-import com.hfr.api.PublicChat;
-import com.hfr.util.ChatTextFilter;
 
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.GL11;
@@ -48,7 +46,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.util.ChatComponentText;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IChatComponent;
 import net.minecraft.util.ResourceLocation;
@@ -326,18 +323,8 @@ public class EventHandlerClient {
 			/// START KEYBINDS ///
 			if(/*!FMLClientHandler.instance().isGUIOpen(GuiChat.class)*/ Minecraft.getMinecraft().currentScreen == null) {
 				
-				//chat filter
-				if(Keyboard.isKeyDown(ClientProxy.filter.getKeyCode())/* && Minecraft.getMinecraft().currentScreen != null*/) {
-					
-					if(!lock) {
-						MainRegistry.chatfilter = !MainRegistry.chatfilter;
-						Minecraft.getMinecraft().thePlayer.playSound("hfr:item.toggle", 0.25F, 0.5F);
-					}
-					
-					lock = true;
-
-				//tdm menu
-				} else if(Keyboard.isKeyDown(ClientProxy.tdmMenu.getKeyCode())) {
+                //tdm menu
+                if(Keyboard.isKeyDown(ClientProxy.tdmMenu.getKeyCode())) {
 					
 					if(!lock) {
 						PacketDispatcher.wrapper.sendToServer(new TDMMenuActionPacket(false));
@@ -755,45 +742,5 @@ public class EventHandlerClient {
 			return;
 		}
 		
-		// Server-filtered public bodies must not run through substitutions a second time.
-		if(component instanceof ChatComponentTranslation &&
-				PublicChat.FILTERED_CHAT_KEY.equals(((ChatComponentTranslation) component).getKey())) return;
-
-		if(!MainRegistry.chatfilter)
-			return;
-
-		// Let Forge deliver the styled component to vanilla chat normally.
-		event.message = filterChatComponent(component);
-	}
-
-	private static IChatComponent filterChatComponent(IChatComponent component) {
-		IChatComponent filtered;
-		if(component instanceof ChatComponentText) {
-			filtered = new ChatComponentText(filterChatText(((ChatComponentText) component).getChatComponentText_TextValue()));
-		} else if(component instanceof ChatComponentTranslation) {
-			ChatComponentTranslation translation = (ChatComponentTranslation) component;
-			Object[] args = translation.getFormatArgs().clone();
-			for(int index = 0; index < args.length; index++) {
-				if(args[index] instanceof IChatComponent) {
-					args[index] = filterChatComponent((IChatComponent) args[index]);
-				} else if(args[index] instanceof String) {
-					args[index] = filterChatText((String) args[index]);
-				}
-			}
-			filtered = new ChatComponentTranslation(translation.getKey(), args);
-		} else {
-			// Keep optional mods' component types rather than reducing them to text.
-			filtered = component.createCopy();
-			filtered.getSiblings().clear();
-		}
-		filtered.setChatStyle(component.getChatStyle().createShallowCopy());
-		for(Object sibling : component.getSiblings()) {
-			filtered.appendSibling(filterChatComponent((IChatComponent) sibling));
-		}
-		return filtered;
-	}
-
-	private static String filterChatText(String msg) {
-		return ChatTextFilter.filter(msg);
 	}
 }

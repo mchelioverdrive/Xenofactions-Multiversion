@@ -14,6 +14,7 @@ public final class FoundationConfig {
     public static final ForgeConfigSpec.DoubleValue STARTING_PRESTIGE;
     public static final ForgeConfigSpec.DoubleValue BASE_PRESTIGE;
     public static final ForgeConfigSpec.BooleanValue PLAYER_PROTECTION;
+    public static final ForgeConfigSpec.BooleanValue CHAT_FILTER;
     public static final ForgeConfigSpec.DoubleValue PVP_HOURS;
     public static final ForgeConfigSpec.DoubleValue KEEP_INVENTORY_HOURS;
     static {
@@ -24,6 +25,9 @@ public final class FoundationConfig {
                         && Arrays.asList("UUID", "NAME", "AUTO").contains(((String)value).toUpperCase(Locale.ROOT)));
         DIMENSIONS = builder.comment("Explicit legacy dimension ID to native dimension key mappings. Unknown IDs are never guessed.")
                 .defineList("legacyDimensions", Arrays.asList("0=minecraft:overworld", "-1=minecraft:the_nether", "1=minecraft:the_end"), FoundationConfig::validDimension);
+        builder.pop();
+        builder.push("chat");
+        CHAT_FILTER = builder.comment("Apply chat-filter.txt to player communication.").define("enableChatFilter", true);
         builder.pop();
         builder.push("factions");
         STARTING_PRESTIGE = builder.comment("Initial prestige balance.").defineInRange("startingPrestige", 250D, 0D, 1000000D);

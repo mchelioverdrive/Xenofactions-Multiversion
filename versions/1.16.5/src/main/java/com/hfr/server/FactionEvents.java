@@ -173,18 +173,19 @@ public final class FactionEvents {
         if (e.isCanceled()) return;
         String blocked = ChatModeration.blocked(e.getPlayer().getUUID()); if (blocked != null) { e.setCanceled(true); FactionGameplay.message(e.getPlayer(), blocked); return; }
         ServerPlayerEntity p = e.getPlayer(); FactionGameplay g = FactionRuntime.view(p.getServer()); CompoundNBT faction = g.faction(p); int mode = p.getPersistentData().getInt("clowderChat"), rank = g.rank(p);
+        String message = ChatModeration.filter(e.getMessage());
         e.setCanceled(true); String role = rank == 3 ? "Leader" : rank == 2 ? "Officer" : "Citizen";
         if (faction != null && mode > 0) {
-            String own = (mode == 1 ? TextFormatting.DARK_GREEN : TextFormatting.BLUE) + "<" + role + "> [" + p.getDisplayName().getString() + "] " + e.getMessage();
+            String own = (mode == 1 ? TextFormatting.DARK_GREEN : TextFormatting.BLUE) + "<" + role + "> [" + p.getDisplayName().getString() + "] " + message;
             g.notify(faction, own);
-            if (mode == 2) for (CompoundNBT other : g.factions) if (other != faction && g.relation(faction, other).getBoolean("ally")) g.notify(other, TextFormatting.BLUE + "<Ally> [" + p.getDisplayName().getString() + "] " + e.getMessage());
-            Xenofactions.LOGGER.info("Faction chat {}: {}", p.getGameProfile().getName(), e.getMessage()); return;
+            if (mode == 2) for (CompoundNBT other : g.factions) if (other != faction && g.relation(faction, other).getBoolean("ally")) g.notify(other, TextFormatting.BLUE + "<Ally> [" + p.getDisplayName().getString() + "] " + message);
+            Xenofactions.LOGGER.info("Faction chat {}: {}", p.getGameProfile().getName(), message); return;
         }
         if (faction == null) p.getPersistentData().putInt("clowderChat", 0);
         for (ServerPlayerEntity recipient : p.getServer().getPlayerList().getPlayers()) {
             if (recipient.getPersistentData().getBoolean("clowderMute") || ChatModeration.ignoring(recipient.getUUID(), p.getUUID())) continue;
             if (faction != null) recipient.sendMessage(new StringTextComponent((rank == 3 ? TextFormatting.GOLD : rank == 2 ? TextFormatting.BLUE : TextFormatting.DARK_GREEN) + "[ " + FactionGameplay.decorated(faction) + " " + role + " ]"), ChatType.CHAT, p.getUUID());
-            recipient.sendMessage(new StringTextComponent(TextFormatting.WHITE + p.getGameProfile().getName() + ": " + e.getMessage()), ChatType.CHAT, p.getUUID());
+            recipient.sendMessage(new StringTextComponent(TextFormatting.WHITE + p.getGameProfile().getName() + ": " + message), ChatType.CHAT, p.getUUID());
         }
     }
     public static String chatMode(ServerPlayerEntity p, String action) {

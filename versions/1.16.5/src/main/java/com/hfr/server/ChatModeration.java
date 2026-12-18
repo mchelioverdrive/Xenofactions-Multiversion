@@ -1,6 +1,13 @@
 package com.hfr.server;
 
 import com.google.gson.*;
+import com.hfr.chat.ChatFilter;
+import com.hfr.config.FoundationConfig;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.context.ParsedArgument;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.command.arguments.MessageArgument;
+import net.minecraftforge.fml.loading.FMLPaths;
 import com.hfr.data.PlayerTimers;
 import com.hfr.main.Xenofactions;
 import com.mojang.brigadier.context.CommandContext;
@@ -21,13 +28,18 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 public final class ChatModeration {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().create();
     private static Store mutes, ignores;
+    private static ChatFilter chatFilter;
     private static String failure;
     public static void start(MinecraftServer server) {
-        clear(); Path root = server.getWorldPath(FolderName.ROOT);
+        clear();
+        chatFilter = new ChatFilter(FMLPaths.CONFIGDIR.get().resolve("chat-filter.txt"));
+        try { chatFilter.reload(); }
+        catch (IOException invalid) { Xenofactions.LOGGER.error("Could not load chat-filter.txt. Using bundled defaults.", invalid); }
+        Path root = server.getWorldPath(FolderName.ROOT);
         try { mutes = new Store(root.resolve("mutelist.json"), true); ignores = new Store(root.resolve("ignorelist.json"), false); }
         catch (Exception invalid) { failure = "Xenofactions chat moderation data needs repair: " + invalid.getMessage(); Xenofactions.LOGGER.error(failure, invalid); }
     }
-    public static void clear() { mutes = null; ignores = null; failure = null; }
+    public static void clear() { mutes = null; ignores = null; failure = null; chatFilter = null; }
     private static void ready() { if (failure != null) throw new IllegalStateException(failure); if (mutes == null || ignores == null) throw new IllegalStateException("Chat moderation is not ready."); }
     private static final class Store {
         final Path file; JsonObject state = new JsonObject();
@@ -83,22 +95,40 @@ public final class ChatModeration {
         JsonObject next = ignores.copy(); JsonArray values = new JsonArray(); if (next.has(player.getUUID().toString())) for (JsonElement value : next.getAsJsonArray(player.getUUID().toString())) if (!value.getAsString().equals(target.getUUID().toString())) values.add(value);
         if (!remove) values.add(new JsonPrimitive(target.getUUID().toString())); next.add(player.getUUID().toString(), values); ignores.write(next); return (remove ? "Stopped ignoring " : "Ignoring ") + target.getGameProfile().getName() + ".";
     }
+    public static ChatFilter filterEntries() { return chatFilter; }
+    public static String filter(String message) {
+        return FoundationConfig.CHAT_FILTER.get() ? chatFilter.filter(message) : message;
+    }
+
     @SubscribeEvent public void command(CommandEvent event) {
         if (event.isCanceled() || !event.getParseResults().getExceptions().isEmpty() || event.getParseResults().getReader().canRead()) return;
-        com.mojang.brigadier.context.CommandContextBuilder<CommandSource> builder = event.getParseResults().getContext();
+        CommandContextBuilder<CommandSource> builder = event.getParseResults().getContext();
         if (!(builder.getSource().getEntity() instanceof ServerPlayerEntity) || builder.getNodes().isEmpty()) return;
         String command = builder.getNodes().get(0).getNode().getName(); if (!builder.getNodes().get(0).getNode().canUse(builder.getSource())) return;
-        boolean direct = command.equals("msg") || command.equals("tell") || command.equals("w"), broadcast = command.equals("say") || command.equals("me"); if (!direct && !broadcast) return;
+        boolean direct = command.equals("msg") || command.equals("tell") || command.equals("w"), broadcast = command.equals("say") || command.equals("me");
+        boolean team = command.equals("teammsg") || command.equals("tm");
+        if (!direct && !broadcast && !team) return;
         ServerPlayerEntity player = (ServerPlayerEntity)builder.getSource().getEntity(); String blocked = blocked(player.getUUID());
         if (blocked != null) { event.setCanceled(true); FactionGameplay.message(player, blocked); return; }
-        if (direct) {
+        if (direct || team) {
             try {
+                while (builder.getChild() != null) builder = builder.getChild();
                 CommandContext<CommandSource> context = builder.build(event.getParseResults().getReader().getString());
-                while (context.getChild() != null) context = context.getChild();
-                for (ServerPlayerEntity target : EntityArgument.getPlayers(context, "targets")) if (ignoring(target.getUUID(), player.getUUID())) { event.setCanceled(true); FactionGameplay.message(player, "That player is ignoring you."); return; }
-            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException invalid) { /* Let the native command report an invalid target. */ }
+                if (direct) for (ServerPlayerEntity target : EntityArgument.getPlayers(context, "targets")) if (ignoring(target.getUUID(), player.getUUID())) { event.setCanceled(true); FactionGameplay.message(player, "That player is ignoring you."); return; }
+                if (FoundationConfig.CHAT_FILTER.get()) {
+                    String message = MessageArgument.getMessage(context, "message").getString();
+                    String filtered = filter(message);
+                    if (!filtered.equals(message)) {
+                        ParsedArgument<CommandSource, ?> argument = builder.getArguments().get("message");
+                        MessageArgument.Message replacement = MessageArgument.Message.parseText(
+                                new com.mojang.brigadier.StringReader(filtered), false);
+                        builder.withArgument("message", new ParsedArgument<>(
+                                argument.getRange().getStart(), argument.getRange().getEnd(), replacement));
+                    }
+                }
+            } catch (CommandSyntaxException invalid) { /* Let the native command report invalid input. */ }
         } else {
-            String input = event.getParseResults().getReader().getString(), message = input.substring(builder.getNodes().get(0).getRange().getEnd()).trim();
+            String input = event.getParseResults().getReader().getString(), message = filter(input.substring(builder.getNodes().get(0).getRange().getEnd()).trim());
             for (ServerPlayerEntity recipient : player.getServer().getPlayerList().getPlayers()) if (!ignoring(recipient.getUUID(), player.getUUID())) FactionGameplay.message(recipient, command.equals("say") ? "<" + player.getDisplayName().getString() + "> " + message : "* " + player.getDisplayName().getString() + " " + message);
             event.setCanceled(true);
         }

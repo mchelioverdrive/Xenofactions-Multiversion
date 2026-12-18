@@ -174,6 +174,7 @@ public class CommonEventHandler {
 		UUID senderUUID = event.player.getUniqueID();
 		String playerName = event.player.getDisplayName();
 		String message = event.message;
+        if (MainRegistry.chatfilter) message = MainRegistry.playerChatFilter.filter(message);
 
 		// --- Muted check ---
 		if (MuteManager.isMuted(senderUUID)) {
@@ -262,9 +263,21 @@ public class CommonEventHandler {
 			}
 		}
 
-		// --- Ignore logic for public messages (/say, /me) ---
+		if (MainRegistry.chatfilter && event.parameters.length > 1
+                && (commandName.equals("msg") || commandName.equals("tell") || commandName.equals("w"))) {
+            String body = String.join(" ", java.util.Arrays.copyOfRange(event.parameters, 1, event.parameters.length));
+            String filtered = MainRegistry.playerChatFilter.filter(body);
+            if (!body.equals(filtered)) {
+                // Forge 1.7.10 passes the original argument array to the native command.
+                event.parameters[1] = filtered;
+                java.util.Arrays.fill(event.parameters, 2, event.parameters.length, "");
+            }
+        }
+
+        // --- Ignore logic for public messages (/say, /me) ---
 		if (commandName.equals("say") || commandName.equals("me")) {
 			String message = String.join(" ", event.parameters);
+            if (MainRegistry.chatfilter) message = MainRegistry.playerChatFilter.filter(message);
 
 			// Send to all players except those ignoring the sender
 			for (Object obj : MinecraftServer.getServer().getConfigurationManager().playerEntityList) {

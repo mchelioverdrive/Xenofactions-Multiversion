@@ -6,7 +6,6 @@ import java.util.UUID;
 
 import com.hfr.api.PublicChat;
 import com.hfr.util.ChatFormatting;
-import com.hfr.util.ChatTextFilter;
 import com.hfr.blocks.BlockDummyable;
 import com.hfr.blocks.ModBlocks;
 import com.hfr.clowder.Clowder.ScheduledTeleport;
@@ -201,6 +200,11 @@ public void handleChatServer(ServerChatEvent event) {
 	// =========================
 	int chatMode = sender.getEntityData().getInteger(CommandClowderChat.CHAT_KEY);
 
+    if (message == null || message.isEmpty()) return;
+    boolean filtered = MainRegistry.chatfilter;
+    if (filtered) message = MainRegistry.playerChatFilter.filter(message);
+    if (message.isEmpty()) return;
+
 	if (clowder != null) {
 
 		// TEAM CHAT
@@ -242,11 +246,6 @@ public void handleChatServer(ServerChatEvent event) {
 		}
 	}
 
-	// Public filtering is server-owned so external bridges cannot bypass the client display filter.
-	if (message == null || message.isEmpty()) return;
-	boolean filtered = MainRegistry.chatfilter;
-	if (filtered) message = ChatTextFilter.filter(message);
-	if (message == null || message.isEmpty()) return;
 	IChatComponent messageLine = filtered
 			? new ChatComponentTranslation(PublicChat.FILTERED_CHAT_KEY,
 					EnumChatFormatting.WHITE + playerName + ": ", new ChatComponentText(message))

@@ -19,7 +19,7 @@ import net.minecraftforge.fml.event.server.FMLServerStartedEvent;
 import net.minecraftforge.fml.event.server.FMLServerStoppedEvent;
 
 public final class FoundationLifecycle {
-    @SubscribeEvent public void commands(RegisterCommandsEvent event) { FoundationCommands.register(event.getDispatcher()); }
+    @SubscribeEvent public void commands(RegisterCommandsEvent event) { FoundationCommands.register(event.getDispatcher()); com.hfr.command.CommandChatFilter.register(event.getDispatcher()); }
     @SubscribeEvent public void start(FMLServerStartedEvent event) {
         EditorSessions.clearAll();
         FactionSavedData factions = FactionSavedData.get(event.getServer());

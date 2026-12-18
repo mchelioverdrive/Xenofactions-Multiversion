@@ -804,3 +804,9 @@
 - Remove the inherited TMT runtime and the old model loader. Use retained OBJ geometry for the Warp Tent, gabion and statue, and vanilla torso attachment for the wearable faction banner with built-in and custom designs.
 - Use new chunk geometry for palisades, masonry walls, concrete barriers and sandbags. Replace the remaining inherited OBJ geometry and matching textures for flags, capture points and the debug truck. Preserve the block metadata orientations, flag cloth groups and resource identifiers used by the retained render paths.
 - Bind faction saves to the owning server world and hydrate live state after attaching the native save. Preserve opaque root tags outside the legacy record namespaces and use dense territory records. Continue to read legacy packed overworld coordinates and dimension-qualified keys under the existing save ID.
+
+2026-12-18 03:32 — Add live chat filter administration
+
+- Store chat substitutions in config/chat-filter.txt on Forge 1.7.10 and 1.16.5. Add permission-level-3 commands to add, remove, list, and reload entries.
+- Apply substitutions to player communication before delivery and display informational command output unchanged.
+- Add /c listwarps as an alias for /c warps.
